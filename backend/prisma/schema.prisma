@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGEMENT
+  SENIOR_MANAGER
+  HR_RECRUITER
+  EMPLOYEE
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  HALF_DAY
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id          String    @id @default(uuid())
+  fullName    String
+  email       String    @unique
+  password    String
+  role        Role      @default(EMPLOYEE)
+
+  employee    Employee?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Department {
+  id          String      @id @default(uuid())
+  name        String      @unique
+  description String?
+
+  employees   Employee[]
+
+  createdAt   DateTime    @default(now())
+}
+
+model Employee {
+  id            String               @id @default(uuid())
+
+  employeeCode  String               @unique
+
+  userId        String               @unique
+  user          User                 @relation(fields: [userId], references: [id])
+
+  departmentId  String
+  department    Department           @relation(fields: [departmentId], references: [id])
+
+  designation   String
+  salary        Float
+
+  joinDate      DateTime
+
+  attendance    Attendance[]
+  leaveRequests LeaveRequest[]
+
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+}
+
+model Attendance {
+  id            String              @id @default(uuid())
+
+  employeeId    String
+  employee      Employee            @relation(fields: [employeeId], references: [id])
+
+  date          DateTime
+
+  checkIn       DateTime?
+  checkOut      DateTime?
+
+  status        AttendanceStatus
+
+  createdAt     DateTime            @default(now())
+}
+
+model LeaveRequest {
+  id            String           @id @default(uuid())
+
+  employeeId    String
+  employee      Employee         @relation(fields: [employeeId], references: [id])
+
+  startDate     DateTime
+  endDate       DateTime
+
+  reason        String
+
+  status        LeaveStatus      @default(PENDING)
+
+  createdAt     DateTime         @default(now())
+}
+
+model ResumeAnalysis {
+  id               String   @id @default(uuid())
+
+  candidateName    String
+  candidateEmail   String
+
+  jobTitle         String
+
+  score            Int
+
+  strengths        String
+  weaknesses       String
+
+  recommendation   String
+
+  resumeText       String
+
+  createdAt        DateTime @default(now())
+}
